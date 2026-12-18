@@ -31,8 +31,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 6 | R3 + R4 | 0 adulte et 1 enfant (Vanille) | Un seul refus, « au moins un adulte » : 1 enfant = 1 place, la capacité n'est pas dépassée | tests/niveau1_devis.php, « Vanille 0/1 : adulte » |
 | 7 | R2 | Arrivée le jour d'un départ (Ylang 16 → 18 janvier, Rasoa part le 16) | Accepté : le jour du départ n'est pas une nuit | tests/niveau1_devis.php, « Ylang 16→18 janv : accepté » |
 | 8 | R2 | Fermeture de Vanille, du 1er (inclus) au 8 mars (exclu) | 27 fév → 1er mars et 8 → 10 mars acceptés, 2 → 4 mars refusé | tests/niveau1_devis.php, les trois lignes sur Vanille |
-| 9 | R4 + R2 | Vanille, 10 février → 13 mars (31 nuits, traverse la fermeture) | Deux refus affichés ensemble : durée et fermeture | tests/niveau1_devis.php, « plus de 30 nuits (Vanille) + fermeture : 2 refus » |
+| 9 | R4 + R2 | Vanille, 10 février → 13 mars (31 nuits, traverse la fermeture) | Un seul refus, la durée. La disponibilité (R2) n'est contrôlée que si la demande est valide (énoncé, §2.4) | tests/niveau1_devis.php, « Vanille 31 nuits + fermeture : seul le refus de durée » |
 | 10 | R3 + R4 | Ylang, 0 adulte, 5 enfants, 31 nuits | Trois refus affichés ensemble : adulte, capacité et durée | tests/niveau1_devis.php, « cumul : 3 refus ensemble » |
+| 11 | R7 | Vanille, 14 → 16 juillet 2027 (2 nuits, celle du 15 est de haute saison) | Refusé : 3 nuits minimum. Le minimum se teste sur toutes les nuits, pas seulement la première | tests/niveau1_devis.php, « Vanille 14→16 juil. 2027 : refus (3 nuits minimum) » |
 
 ## Table de décision de l'annulation
 
@@ -67,3 +68,27 @@ le cumul.
 le test suppose. Pour isoler une règle, on choisit des données qui ne déclenchent pas
 d'autres règles (ici, un bungalow sans fermeture). Un échec n'est pas toujours un
 bogue du code.
+
+
+**Symptôme.** Le test « Vanille 10 février → 13 mars : 1 refus » échouait : le contrôleur
+renvoyait 2 refus, la durée et la fermeture.
+
+**Première explication, fausse.** J'avais conclu que le test se trompait, parce que ce
+séjour traverse la fermeture de Vanille et que « les refus se cumulent ». J'ai alors
+modifié le test pour attendre 2 refus, et il est passé.
+
+**Cause réelle.** Le §2.4 de l'énoncé dit que la disponibilité (R2) et le séjour minimal
+(R7) ne sont contrôlés **que si la demande est valide**, c'est-à-dire sans refus de R1,
+R3 ni R4. Mon code contrôlait R2 dès que les dates étaient valides. Le test d'origine
+avait raison, et c'est le code qui était faux.
+
+**Comment je l'ai vu.** En relisant le §2.4 pour brancher R7 dans le contrôleur. Un
+assistant IA m'avait d'abord fait « corriger » le test en citant ce paragraphe à contresens.
+
+**Correction.** Dans `construireDevis`, R7 et R2 sont placés dans un second `if`, qui ne
+s'exécute que si la liste des refus de R3 et R4 est vide. Le test attend de nouveau un
+seul refus pour ce séjour.
+
+**Leçon.** Quand un test et le code ne sont pas d'accord, je relis l'énoncé avant de
+décider qui a tort. Je ne modifie pas un test pour le faire passer sans comprendre
+pourquoi il échoue.
