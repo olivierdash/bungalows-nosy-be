@@ -2,6 +2,7 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Tarification;
+use Bungalows\Controller\ReservationController;
 
 $pass = 0; $fail = 0;
 function check(string $label, bool $ok): void {
@@ -10,6 +11,18 @@ function check(string $label, bool $ok): void {
     echo ($ok ? "✓ " : "✗ ") . $label . "\n";
 }
 
+function devis(int $id, string $arrivee, string $depart, int $adultes, int $enfants): array
+{
+    return ReservationController::construireDevis([
+        'id_bungalow' => $id,
+        'nom_client'  => '',
+        'email'       => '',
+        'arrivee'     => $arrivee,
+        'depart'      => $depart,
+        'adultes'     => $adultes,
+        'enfants'     => $enfants,
+    ], '2026-12-18');
+}
 // --- R5 : saison (bornes) ---
 check("14 juillet : moyenne (120)",   Tarification::coefficientSaison('2027-07-14') === 120);
 check("15 juillet : haute (150)",     Tarification::coefficientSaison('2027-07-15') === 150);
@@ -38,6 +51,15 @@ check("24 → 25 déc. : 5",   Tarification::sejourMinimal('2027-12-24', '2027-1
 check("1er → 2 janv. : 5",  Tarification::sejourMinimal('2028-01-01', '2028-01-02') === 5);
 check("2 → 3 janv. : 3",    Tarification::sejourMinimal('2028-01-02', '2028-01-03') === 3);
 check("28 déc. → 3 janv. : 5", Tarification::sejourMinimal('2027-12-28', '2028-01-03') === 5);
+
+// --- Devis : cas A et H de l'énoncé (Vanille) ---
+$a = devis(2, '2027-02-04', '2027-02-07', 2, 0)['montants'];
+check("Cas A : sous-total 612 000, taxe 12 000, acompte 184 000",
+    $a['sous_total'] === 612000 && $a['taxe'] === 12000 && $a['acompte'] === 184000);
+
+$h = devis(2, '2027-12-28', '2028-01-03', 2, 2)['montants'];
+check("Cas H : sous-total 1 728 000, taxe 24 000, acompte 519 000",
+    $h['sous_total'] === 1728000 && $h['taxe'] === 24000 && $h['acompte'] === 519000);
 
 echo "\n$pass passés, $fail échoués\n";
 exit($fail ? 1 : 0);
