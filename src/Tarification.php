@@ -28,4 +28,20 @@ final class Tarification
 
         return intdiv($prixBase * $saison * $weekend + 5000, 10000);
     }
+
+    /** Nombre minimal de nuits : 5 (24 déc.–1er janv.), 3 (haute saison) ou 1. */
+    public static function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $minimum = 1;
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $md = substr($nuit, 5, 5); // « MM-JJ »
+            if ($md >= '12-24' || $md <= '01-01') {
+                return 5;
+            }
+            if (self::coefficientSaison($nuit) === 150) {
+                $minimum = 3;
+            }
+        }
+        return $minimum;
+    }
 }
