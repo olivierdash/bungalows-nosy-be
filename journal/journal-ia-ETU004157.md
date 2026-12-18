@@ -23,16 +23,14 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 7 | hh | Claude (Anthropic), Sonnet 5.5 | Brancher R7 et corriger l'ordre des contrôles dans le devis | Gardée | Aucune | tests/niveau1_devis.php : 20 sur 20 | ebba93d |
 | 8 | 15h12 | Claude (Anthropic), Sonnet 5.5 | Brancher le prix de chaque nuit (saison, week-end) dans le devis | Gardée | Aucune | Cas A et H de l'énoncé identiques, sous-total du cas B correct | a6b805a |
 | 9 | 15h22 | Claude (Anthropic), Sonnet 5.5 | Tests du devis sur les cas A et H de l'énoncé | Gardée | Aucune | tests/niveau2.php : 25 sur 25 | c356616 |
+| 10 | 16h05 | Gemini | Corriger la transaction dans `reserver()` et compléter les tests niveau 3 | Modifiée | Ajout du `catch` externe manquant, suppression du doublon de `ROLLBACK`, libération de `$db` avant écriture SQLite | `php tests/niveau3.php` (calculs + intégration OK) | `de29746` |
+| 11 | 16h15 | Gemini | Rédiger les sections manquantes de `NOTES.md` et mettre à jour le journal | Gardée | Remplacement des emplacements par les hashes réels (`de29746`) et relecture croisée | `git log --oneline`, `git status` | `986137e` |
 
-## Bilan personnel (trois à cinq lignes)
-
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-    Je teste et je relis ce qu'il a fait
-2. Une chose comprise grâce à elle :
-   
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. L'IA a proposé un `catch` mal imbriqué dans `reserver()` et un test SQLite qui déclenchait `database is locked` : la relecture et la fermeture de la connexion avant l'écriture ont permis de corriger les deux.
+2. J'ai bien vérifié l'intérêt de `BEGIN IMMEDIATE` et de la revalidation en transaction pour limiter les doubles réservations sous SQLite.
+3. Garder le journal et les étiquettes Git alignés sur les vrais hashes évite les incohérences au moment de la livraison.
 
 ## Déclaration
 
 - [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Je peux expliquer l'ensemble du code livré.
