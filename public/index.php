@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
@@ -21,7 +20,12 @@ function page(array $extra = []): void
     $db = Base::ouvrir();
     Flight::render('accueil', $extra + [
         'bungalows' => $db->query('SELECT * FROM bungalow ORDER BY id')->fetchAll(),
-        'reservations' => $db->query('SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id')->fetchAll(),
+        'reservations' => $db->query(
+            'SELECT r.*, b.nom AS bungalow
+             FROM reservation r
+             JOIN bungalow b ON b.id = r.id_bungalow
+             ORDER BY r.arrivee, r.id'
+        )->fetchAll(),
         'jour' => jourDuFormulaire(),
         'saisie' => [],
         'resultat' => null,
@@ -53,10 +57,6 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
 Flight::route('POST /devis', [ReservationController::class, 'devis']);
 Flight::route('POST /reserver', [ReservationController::class, 'reserver']);
 Flight::route('POST /annuler/@id', function (int $id): void {

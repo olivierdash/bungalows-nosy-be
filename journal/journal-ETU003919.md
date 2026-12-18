@@ -1,15 +1,16 @@
 # Journal de bord individuel (exemple rempli)
 
-**Nom et prénom :** RASOA Miora
-**Numéro étudiant :** ETU2
-**Binôme avec :** RAKOTO Andrianina (ETU1)
+**Nom et prénom :** NOMENJANAHARY Faniry
+**Numéro étudiant :** ETU003919
+**Binôme avec :** Tahiriniaina Sarobidy Olivier (ETU4157)
 
 ## Journal
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 1 | 18/12 11h40 | 1 | Condition de chevauchement entre deux périodes (R2) | `3adaffb` | Tableau à la main : 4 cas sur 4 | Dessin de deux segments fait sur fichier texte avant de coder |
-| 1 | 18/12 13h40 | 1 | Gestion de la requete sur /devis, /reserver et /annuler  | `804cbe1` | Execution de test/niveau1.php |  |
+| 2 | 18/12 13h40 | 1 | Gestion de la requete sur /devis, /reserver et /annuler  | `804cbe1` | Execution de test/niveau1.php |  |
+| 3 | 18/12 16h23 | 2 | Ajout de taxe, de remise et de acompte au calcul du montant net, sous-total de resevation  |  |  |  |
 
 ## Relectures croisées
 

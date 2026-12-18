@@ -1,15 +1,18 @@
 # Journal d'usage de l'IA individuel (exemple rempli)
 
-**Nom et prénom :** RASOA Miora
-**Numéro étudiant :** ETU2
-**Binôme avec :** RAKOTO Andrianina (ETU1)
+**Nom et prénom :** NOMENJANAHARY Faniry
+**Numéro étudiant :** ETU003919
+**Binôme avec :** Tahiriniaina Sarobidy Olivier (ETU4157)
 
 ## Journal
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 11h45 | DeepSeek | Creation de modele avec methodes CRUD base sur les tables de schema.sql | Gardée (les modeles assuraientt la conformite des donnees lors de l'initialisation des modeles, ) | aucune | relecture | `3adaffb` |
-| 1 | 13h40 | DeepSeek | Gestion des requetes vers (/devis,/reserver et /annuler/@id), et des messages d'erreur de la page accueil.php | Gardée (le test s'est effectue sans erreur, et la page completee contenait les donnees qu'on devait afficher a l'utilisateur) | aucune | relecture | `804cbe1` |
+| 1 | 11h45 | DeepSeek | Creation de modele avec methodes CRUD base sur les tables de schema.sql | Gardée (les modeles assuraientt la conformite des donnees lors de l'initialisation des modeles, ) | gardée | relecture | `3adaffb` |
+| 2 | 13h40 | DeepSeek | Gestion des requetes vers (/devis,/reserver et /annuler/@id), et des messages d'erreur de la page accueil.php | Gardée (le test s'est effectue sans erreur, et la page completee contenait les donnees qu'on devait afficher a l'utilisateur) | aucune | relecture | `804cbe1` |
+| 3 | 14h40 | DeepSeek | Creer les tables representant les remise | rejetée(obtenir une relation mere et fille) | relecture | `804cbe1` |
+| 4 | 15h40 | DeepSeek | Construire les vues pour obtenir les remise et reservation avec le maximum d'informations necessaires | gardée | relecture |
+| 5 | 16h23 | DeepSeek | Adaptation de retour d'une creation de reservation  | gardée | relecturer |  |
 
 
 ## Bilan personnel
