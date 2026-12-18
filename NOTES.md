@@ -47,7 +47,18 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 2. Parce que la personne peut partir le meme jour, par exemple il arrive le matin et part l'apres midi.
 
+3. **Non cumulable (R10) vs non applicable (R9) :** dans l'exemple C, le client est éligible à la remise de fidélité (8 %), mais la remise de longue durée (10 %) est plus forte : les deux ne s'additionnent pas, on applique donc uniquement la plus forte (R10). Dans l'exemple E, la haute saison empêche purement et simplement l'existence de la remise de fidélité : elle est exclue dès le départ (R9).
 
+4. **Taxe de 28 000 Ar pour 14 nuits (exemple F) :** d'après R11, la taxe de séjour (2 000 Ar par adulte et par nuit) n'est facturée que sur les **7 premières nuits**. Pour 2 adultes, cela donne `2 × 2 000 × 7 = 28 000 Ar`.
+
+5. **14 juillet vs 15 juillet annulés à J-13 :** d'après R14, seule la **nuit d'arrivée** détermine si les seuils d'annulation sont doublés. Le 14 juillet est en saison moyenne (7 à 13 jours → 30 %), tandis que le 15 juillet est en haute saison (seuils doublés : 14 à 27 jours → 30 %, et 4 à 13 jours → 70 %).
+
+6. **Pourquoi ne pas faire un `DELETE` :** supprimer la ligne ferait perdre des informations essentielles pour la gérante, notamment la **traçabilité financière** (pénalité retenue, remboursement effectué, reste dû, acompte versé) et l'**historique client/litige** (dates réservées et date d'annulation).
+
+7. **Course entre deux clients et `BEGIN IMMEDIATE` :**
+   - Séquence du bogue sans verrou : Client A vérifie la disponibilité (0 conflit) → Client B vérifie la disponibilité (0 conflit) → Client A insère → Client B insère = **double réservation**.
+   - `BEGIN IMMEDIATE` demande le verrou d'écriture SQLite dès l'ouverture de la transaction. Tant que A n'a pas fait `COMMIT` ou `ROLLBACK`, B ne peut pas démarrer sa transaction d'écriture sur un état périmé et échoue ou revalide après le commit de A.
+  
 ## Bogue le plus instructif
 
 ## Un bogue instructif
