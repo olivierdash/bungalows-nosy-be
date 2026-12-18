@@ -234,6 +234,12 @@ final class ReservationController
         $taxe = 2000 * $demande['adultes'] * min(count($nuits), 7);
         $acompte = self::calculerAcompte($net, $demande['arrivee'], $jour);
 
+        /* Détail nuit par nuit — DOIT être défini avant d'être référencé. */
+        $detail = array_map(
+            fn(string $nuit) => [$nuit, $bungalow->prix_base],
+            $nuits
+        );
+
         return [
             'erreurs' => [],
             'lignes' => [
@@ -348,6 +354,7 @@ final class ReservationController
         if ($joursAvantArrivee >= 2) return 70;
         return 100;
     }
+
     private static function arrondirPourcentage(int $montant, int $pourcentage): int
     {
         return intdiv($montant * $pourcentage + 50, 100);
