@@ -8,7 +8,9 @@
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 1 | 11h45 | DeepSeek | Creation de modele avec methodes CRUD base sur les tables de schema.sql | Gardée (les modeles assuraientt la conformite des donnees lors de l'initialisation des modeles, ) | aucune | relecture | `` |
+| 1 | 11h45 | DeepSeek | Creation de modele avec methodes CRUD base sur les tables de schema.sql | Gardée (les modeles assuraientt la conformite des donnees lors de l'initialisation des modeles, ) | aucune | relecture | `3adaffb` |
+| 1 | 13h40 | DeepSeek | Gestion des requetes vers (/devis,/reserver et /annuler/@id), et des messages d'erreur de la page accueil.php | Gardée (le test s'est effectue sans erreur, et la page completee contenait les donnees qu'on devait afficher a l'utilisateur) | aucune | relecture | `804cbe1` |
+
 
 ## Bilan personnel
 
