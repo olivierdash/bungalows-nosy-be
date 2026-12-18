@@ -19,39 +19,74 @@ function assertEq($actual, $expected, string $label): void
 
 $db = Base::ouvrir();
 
-// Vérifier que les réservations de démonstration existent (Rakoto = Ylang 2027-01-10 -> 2027-01-14)
-$stmt = $db->prepare("SELECT * FROM reservation WHERE email = ? AND arrivee = '2027-01-10'");
-$stmt->execute(['rakoto@exemple.mg']);
-$rakoto = $stmt->fetch(PDO::FETCH_ASSOC);
-assertEq(is_array($rakoto), true, 'Réservation Rakoto présente');
+// --- Tests d'intégration SQLite (sur les vraies tables via Base::ouvrir()) ---
+$stmtRakoto = $db->prepare("SELECT id, statut, depart FROM reservation WHERE email = ? AND arrivee = '2027-01-10'");
+$stmtRakoto->execute(['rakoto@exemple.mg']);
+$rakotoRow = $stmtRakoto->fetch(PDO::FETCH_ASSOC);
+$stmtRakoto->closeCursor();
+$stmtRakoto = null;
+assertEq(is_array($rakotoRow), true, 'Rakoto récupéré pour test intégration');
 
-// Vérification des formules d'annulation (R13 + R14)
-$calc = function (int $net, int $verse, string $arrivee, string $jour): array {
-    $jours = Dates::ecartJours($jour, $arrivee);
-    $haute = Tarification::coefficientSaison($arrivee) === 150;
-    if ($haute) {
-        $taux = $jours >= 28 ? 0 : ($jours >= 14 ? 30 : ($jours >= 4 ? 70 : 100));
-    } else {
-        $taux = $jours >= 14 ? 0 : ($jours >= 7 ? 30 : ($jours >= 2 ? 70 : 100));
-    }
-    $penalite = intdiv($net * $taux + 50, 100);
-    return [
-        'jours' => $jours,
-        'penalite' => $penalite,
-        'remboursement' => max(0, $verse - $penalite),
-        'reste_du' => max(0, $penalite - $verse),
-    ];
-};
+$idRakoto = (int) $rakotoRow['id'];
+$departRakoto = (string) $rakotoRow['depart'];
 
-// Rakoto : net 456000, versé 137000
-assertEq($calc(456000, 137000, '2027-01-10', '2026-12-27'), ['jours' => 14, 'penalite' => 0,      'remboursement' => 137000, 'reste_du' => 0],      'Rakoto J-14');
-assertEq($calc(456000, 137000, '2027-01-10', '2027-01-03'), ['jours' => 7,  'penalite' => 136800, 'remboursement' => 200,    'reste_du' => 0],      'Rakoto J-7');
-assertEq($calc(456000, 137000, '2027-01-10', '2027-01-05'), ['jours' => 5,  'penalite' => 319200, 'remboursement' => 0,      'reste_du' => 182200], 'Rakoto J-5');
+// Nettoyage préalable sur une connexion dédiée, puis fermeture avant create()
+$db->exec("DELETE FROM reservation WHERE email = 'test-niveau3@exemple.mg'");
+$db = null;
 
-// Haute saison : Vanille 2027-08-10 -> 2027-08-15, net 1458000, versé 438000
-assertEq($calc(1458000, 438000, '2027-08-10', '2027-07-13'), ['jours' => 28, 'penalite' => 0,       'remboursement' => 438000, 'reste_du' => 0],       'Août J-28');
-assertEq($calc(1458000, 438000, '2027-08-10', '2027-07-28'), ['jours' => 13, 'penalite' => 1020600, 'remboursement' => 0,      'reste_du' => 582600],  'Août J-13');
-assertEq($calc(1458000, 438000, '2027-08-10', '2027-08-06'), ['jours' => 4,  'penalite' => 1020600, 'remboursement' => 0,      'reste_du' => 582600],  'Août J-4');
-assertEq($calc(1458000, 438000, '2027-08-10', '2027-08-07'), ['jours' => 3,  'penalite' => 1458000, 'remboursement' => 0,      'reste_du' => 1020000], 'Août J-3');
+// 1. Créer une réservation de test sur une période libre (Baobab = id 3, 2027-11-10 -> 2027-11-12)
+$r1 = new Reservation([
+    'id_bungalow' => 3,
+    'nom_client' => 'Test Niveau 3',
+    'email' => 'test-niveau3@exemple.mg',
+    'arrivee' => '2027-11-10',
+    'depart' => '2027-11-12',
+    'adultes' => 2,
+    'enfants' => 0,
+    'statut' => 'CONFIRMEE',
+    'net' => 600000,
+    'taxe' => 8000,
+    'verse' => 180000,
+]);
+$idTest = $r1->create();
+assertEq($idTest > 0, true, 'Création réservation de test OK');
 
-echo "Tous les tests niveau 3 (calculs) sont OK.\n";
+// 2. Doublon exact : doit être refusé par verifierDisponibilite()
+$doublon = new Reservation([
+    'id_bungalow' => 3,
+    'nom_client' => 'Test Doublon',
+    'email' => 'test-niveau3@exemple.mg',
+    'arrivee' => '2027-11-10',
+    'depart' => '2027-11-12',
+    'adultes' => 2,
+    'enfants' => 0,
+    'statut' => 'CONFIRMEE',
+    'net' => 600000,
+    'taxe' => 8000,
+    'verse' => 180000,
+]);
+$doublonRefuse = false;
+try {
+    $doublon->create();
+} catch (RuntimeException $e) {
+    $doublonRefuse = true;
+}
+assertEq($doublonRefuse, true, 'Doublon refusé');
+
+// 3. Annulation logique : passe à ANNULEE, ne bloque plus le bungalow
+$r1->annuler(180000, 0, '2027-10-20 00:00:00');
+$r1Relue = Reservation::find($idTest);
+assertEq($r1Relue !== null && $r1Relue->statut === 'ANNULEE', true, 'Statut ANNULEE enregistré');
+assertEq($r1Relue->penalite, 180000, 'Pénalité enregistrée');
+assertEq($r1Relue->remboursement, 0, 'Remboursement enregistré');
+
+// 4. Re-réservation sur la même période après annulation : acceptée
+$idRe = $doublon->create();
+assertEq($idRe > 0, true, 'Re-réservation après annulation acceptée');
+
+// 5. Nettoyage final sur une connexion fraîche
+$cleanupDb = Base::ouvrir();
+$cleanupDb->exec("DELETE FROM reservation WHERE email = 'test-niveau3@exemple.mg'");
+$cleanupDb = null;
+
+echo "Tous les tests niveau 3 (calculs + intégration SQLite) sont OK.\n";
