@@ -244,7 +244,11 @@ final class ReservationController
         }
 
         $nuits = Dates::nuits($demande['arrivee'], $demande['depart']);
-        $sousTotal = count($nuits) * $bungalow->prix_base;
+        $detail = array_map(
+            fn(string $nuit) => [$nuit, Tarification::prixNuit($bungalow->prix_base, $nuit)],
+            $nuits
+        );
+        $sousTotal = array_sum(array_column($detail, 1));
         $net = $sousTotal; // niveau 2 viendra enrichir ce calcul
         $taxe = 2000 * $demande['adultes'] * min(count($nuits), 7);
         $acompte = self::calculerAcompte($net, $demande['arrivee'], $jour);
@@ -262,7 +266,7 @@ final class ReservationController
                 ['Acompte à verser', $acompte],
                 ['Message', 'Demande acceptable.'],
             ],
-            'detail' => array_map(fn(string $nuit) => [$nuit, $bungalow->prix_base], $nuits),
+            'detail' => $detail,
             'reservable' => true,
             'montants' => [
                 'sous_total' => $sousTotal,
