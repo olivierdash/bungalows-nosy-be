@@ -25,6 +25,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 13h30 | 2 | Saison (R5) et prix d'une nuit avec week-end (R6) | 5b7ffd7 | 8 dates de saison et 5 prix de nuit vérifiés | |
 | 6 | 18/12 14h | 2 | Séjour minimal (R7) | 0b6c1ce | 8 séjours vérifiés (5, 3, 3, 1, 3, 5, 5, 3) | |
 | 7 | 18/12 14h20 | 2 | Tests du niveau 2 (R5 à R7) | c3b2499 | 23 passés, 0 échoués | |
+| 8 | 18/12 15h10 | 2 | Correction de l'ordre des contrôles (R2 et R7 seulement si la demande est valide) et séjour minimal branché dans le devis | ebba93d | 20 passés, 0 échoués | Le test d'origine avait raison : le bogue était dans le code |
+| 9 | 18/12 15h23 | 2 | Prix de chaque nuit (saison, week-end) branché dans le devis | a6b805a | Cas A et H de l'énoncé identiques, sous-total du cas B correct | Remises d'Anthony attendues pour B |
+| 10 | 18/12 15h27 | 2 | Tests du devis (cas A et H de l'énoncé) | c356616 | 25 passés, 0 échoués | |
 
 ## Relectures croisées
 
