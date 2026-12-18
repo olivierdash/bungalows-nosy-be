@@ -18,18 +18,20 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | hh | Claude (Anthropic), Sonnet 5.5 | Relecture de ma validation et du contrôleur par rapport à R1, R3, R4 | Gardée | Aucune | Lecture du code, tests/niveau1.php (11 sur 11) | c896f26 |
+| 2 | hh | Claude (Anthropic), Sonnet 5.5 | Tests du devis sur les 15 jeux d'essai du niveau 1 | Modifiée | Test « plus de 30 nuits » séparé en deux : l'attente d'1 refus était fausse, la fermeture de Vanille en ajoute un 2e | tests/niveau1_devis.php : 17 sur 17 | 6bad796 |
+| 3 | hh | Claude (Anthropic), Sonnet 5.5 | Réponses de NOTES.md : Q1, Q2, cas limites, architecture, bogue | Modifiée | À préciser : ce que tu as changé ou relu | Relecture, comparaison avec l'énoncé | 1244993 |
+| 4 | hh | Claude (Anthropic), Sonnet 5.5 | Saison (R5) et prix d'une nuit avec week-end (R6) | Gardée | Aucune | 8 dates de saison et 5 prix de nuit vérifiés à la main | 5b7ffd7 |
 
 ## Bilan personnel (trois à cinq lignes)
 
 1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
+    Je teste et je relis ce qu'il a fait
 2. Une chose comprise grâce à elle :
+   
 3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
 - [ ] Je peux expliquer l'ensemble du code livré.

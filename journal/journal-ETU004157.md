@@ -20,7 +20,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 12h03|1 |Ajout validation dates |93704a0 |5 passés, 0 échoués | |
 | 2 | 18/12 12h46| 1 | Ajout controle capacite et duree |c896f26 |11 passés, 0 échoués | |
-| 3 | | | | | | |
+| 3 | 18/12 hh | 1 | Tests du devis sur les 15 jeux d'essai et le cumul des refus | 6bad796 | 17 passés, 0 échoués | Attente d'un test corrigée : 31 nuits + fermeture donnent 2 refus |
+| 4 | 18/12 hh | 1 | Notes du niveau 1 (Q1, Q2, cas limites, architecture, bogue) | 1244993 | | |
+| 5 | 18/12 hh | 2 | Saison (R5) et prix d'une nuit avec week-end (R6) | 5b7ffd7 | 8 dates de saison et 5 prix de nuit vérifiés | |
 
 ## Relectures croisées
 
