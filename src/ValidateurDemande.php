@@ -1,15 +1,37 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Bungalows;
 
+use Bungalows\Dates;
 final class ValidateurDemande
 {
-    /**
-     * R1 : dates valides (strict AAAA-MM-JJ), arrivée pas dans le passé,
-     * départ strictement après arrivée.
-     *
-     * @return string[] liste d'erreurs (vide = OK)
-     */
+    public const DUREE_MAX_NUITS = 30;
+
+
+    public static function validerCapacite(int $adultes, int $enfants, int $capacite): array
+    {
+        $erreurs = [];
+        if ($adultes < 1) {
+            $erreurs[] = "Il faut au moins un adulte.";
+        }
+        $places = $adultes + intdiv($enfants + 1, 2); // ceil(enfants / 2)
+        if ($places > $capacite) {
+            $erreurs[] = "Capacité dépassée : $places place(s) demandée(s) pour $capacite (adultes + enfants/2 arrondi supérieur).";
+        }
+        return $erreurs;
+    }
+
+    public static function validerDuree(string $arrivee, string $depart): array
+    {
+        $nuits = Dates::ecartJours($arrivee, $depart);
+        if ($nuits > self::DUREE_MAX_NUITS) {
+            return ["Un séjour dure au plus " . self::DUREE_MAX_NUITS . " nuits (demandé : $nuits)."];
+        }
+        return [];
+    }
+
     public static function validerDates(string $arrivee, string $depart, string $dateJour): array
     {
         $erreurs = [];
