@@ -88,7 +88,7 @@ $s = $saisie;
         <input type="hidden" name="<?= $c ?>" value="<?= $e($s[$c] ?? '') ?>">
       <?php endforeach; ?>
       <input type="hidden" name="jour" value="<?= $e($jour) ?>">
-      <button class="vert" type="submit">Réserver et verser l'acompte</button>
+      <button class="vert" type="submit">Réserver </button>
     </form>
   <?php endif; ?>
 </section>

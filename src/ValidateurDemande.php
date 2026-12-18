@@ -18,7 +18,7 @@ final class ValidateurDemande
         }
         $places = $adultes + intdiv($enfants + 1, 2); // ceil(enfants / 2)
         if ($places > $capacite) {
-            $erreurs[] = "Capacité dépassée : $places place(s) demandée(s) pour $capacite (adultes + enfants/2 arrondi supérieur).";
+            $erreurs[] = "Capacité dépassée : $places place(s) demandée(s) pour $capacite.";
         }
         return $erreurs;
     }
