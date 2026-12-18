@@ -7,7 +7,7 @@ namespace Bungalows\Controller;
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Models\Bungalow;
-use Bungalows\Models\Fermeture;
+use Bungalows\Tarification;
 use Bungalows\Models\Reservation;
 use Bungalows\ValidateurDemande;
 use Flight;
@@ -109,7 +109,10 @@ final class ReservationController
                 ]);
             } catch (Throwable $e) {
                 if (!$committed) {
-                    try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {}
+                    try {
+                        $db->exec('ROLLBACK');
+                    } catch (Throwable $ignored) {
+                    }
                 }
                 throw $e;
             }
@@ -176,7 +179,10 @@ final class ReservationController
                 ]);
             } catch (Throwable $e) {
                 if (!$committed) {
-                    try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {}
+                    try {
+                        $db->exec('ROLLBACK');
+                    } catch (Throwable $ignored) {
+                    }
                 }
                 throw $e;
             }
@@ -211,18 +217,21 @@ final class ReservationController
 
         // Les autres contrôles ne sont faits que si les dates sont valides
         if ($erreursDates === []) {
-            // R4 : durée max + au moins un adulte
-            $erreurs = array_merge($erreurs, ValidateurDemande::validerDuree($demande['arrivee'], $demande['depart']));
+            // R4 (durée) + R3 (adulte, capacité) : s'affichent ensemble
+            $erreurs = array_merge(
+                ValidateurDemande::validerDuree($demande['arrivee'], $demande['depart']),
+                ValidateurDemande::validerCapacite($demande['adultes'], $demande['enfants'], $bungalow->capacite)
+            );
 
-            // R3 + R4 (adulte) : capacité / adultes
-            $erreurs = array_merge($erreurs, ValidateurDemande::validerCapacite(
-                $demande['adultes'],
-                $demande['enfants'],
-                $bungalow->capacite
-            ));
-
-            // R2 : disponibilité (réservations confirmées + fermetures)
-            $erreurs = array_merge($erreurs, self::verifierDisponibilite($demande, $db));
+            // R7 et R2 : contrôlés seulement si la demande est valide (énoncé, §2.4)
+            if ($erreurs === []) {
+                $nbNuits = Dates::ecartJours($demande['arrivee'], $demande['depart']);
+                $minimum = Tarification::sejourMinimal($demande['arrivee'], $demande['depart']);
+                if ($nbNuits < $minimum) {
+                    $erreurs[] = "Séjour minimal : $minimum nuit(s) exigée(s) (demandé : $nbNuits).";
+                }
+                $erreurs = array_merge($erreurs, self::verifierDisponibilite($demande, $db));
+            }
         }
 
         if ($erreurs !== []) {

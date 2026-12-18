@@ -34,7 +34,7 @@ check("Vanille 0/1 : adulte",         count(refus(2,'2027-02-10','2027-02-13',0,
 check("30 février : 1 seul refus",    count(refus(2,'2027-02-30','2027-03-04',2,0)) === 1);
 check("10 → 10 : refus",              count(refus(2,'2027-02-10','2027-02-10',2,0)) === 1);
 check("plus de 30 nuits (Ylang, libre) : 1 refus",    count(refus(1,'2027-02-10','2027-03-13',2,0)) === 1);
-check("plus de 30 nuits (Vanille) + fermeture : 2 refus", count(refus(2,'2027-02-10','2027-03-13',2,0)) === 2);
+check("Vanille 31 nuits + fermeture : seul le refus de durée", count(refus(2,'2027-02-10','2027-03-13',2,0)) === 1);
 check("arrivée passée : refus",       count(refus(1,'2026-12-10','2026-12-12',2,0)) === 1);
 check("Ylang 14→16 janv : occupé",    count(refus(1,'2027-01-14','2027-01-16',2,0)) === 1);
 check("Ylang 13→15 janv : occupé",    count(refus(1,'2027-01-13','2027-01-15',2,0)) === 1);
@@ -44,6 +44,9 @@ check("Vanille 2→4 mars : fermée",    count(refus(2,'2027-03-02','2027-03-04'
 check("Vanille 27 fév→1er mars : OK", refus(2,'2027-02-27','2027-03-01',2,0) === []);
 check("Vanille 8→10 mars : OK",       refus(2,'2027-03-08','2027-03-10',2,0) === []);
 check("cumul : 3 refus ensemble",     count(refus(1,'2027-02-10','2027-03-13',0,5)) === 3);
+check("Vanille 24→27 déc. 2027 : refus (5 nuits minimum)",  count(refus(2,'2027-12-24','2027-12-27',2,0)) === 1);
+check("Vanille 14→16 juil. 2027 : refus (3 nuits minimum)", count(refus(2,'2027-07-14','2027-07-16',2,0)) === 1);
+check("Vanille 20→23 déc. 2027 : accepté",                  refus(2,'2027-12-20','2027-12-23',2,0) === []);
 
 echo "\n$pass passés, $fail échoués\n";
 exit($fail ? 1 : 0);
