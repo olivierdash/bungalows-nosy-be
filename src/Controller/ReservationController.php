@@ -61,7 +61,8 @@ final class ReservationController
                 return;
             }
 
-            $db->beginTransaction();
+            $committed = false;
+            $db->exec('BEGIN IMMEDIATE');
             try {
                 // Revalidation dans la transaction pour limiter les doubles réservations.
                 $resultatTransaction = self::construireDevis($demande, $jour, $db);
@@ -365,7 +366,7 @@ final class ReservationController
 
     private static function tauxPenalite(int $joursAvantArrivee, string $arrivee): int
     {
-        $hauteSaisonArrivee = self::estHauteSaison($arrivee);
+        $hauteSaisonArrivee = Tarification::coefficientSaison($arrivee) === 150;
 
         if ($hauteSaisonArrivee) {
             if ($joursAvantArrivee >= 28) return 0;
@@ -379,16 +380,6 @@ final class ReservationController
         if ($joursAvantArrivee >= 2) return 70;
         return 100;
     }
-
-    private static function estHauteSaison(string $date): bool
-    {
-        $md = substr($date, 5, 5); // MM-DD
-        // Haute saison: 15/07 -> 15/09 et 15/12 -> 05/01
-        return ($md >= '07-15' && $md <= '09-15')
-            || ($md >= '12-15' && $md <= '12-31')
-            || ($md >= '01-01' && $md <= '01-05');
-    }
-
     private static function arrondirPourcentage(int $montant, int $pourcentage): int
     {
         // Arrondi à l'ariary le plus proche (0,5 vers le haut) avec des entiers.
